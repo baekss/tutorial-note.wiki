@@ -1,7 +1,6 @@
 [next-step](https://edu.nextstep.camp/) 에서 실시하는 교육을 통해 좋은 개발자의 기준에 대한 나의 생각 변화를 간단하게 정리하여 보았다.
 
-본 저장소의 [note1](https://github.com/baekss/tutorial-note/tree/note1) 브랜치를 살펴보면 다음과 같은 코드가 있다.
-
+다음과 같은 코드가 있다고 가정해 본다.
 ```java
 @Service
 @Transactional
@@ -47,11 +46,40 @@ public class MemberService {
 }
 ```
 여기서 살펴 볼 부분은 save 메소드와 removePictureTemporarily 메소드의 주석들이다.<br>
-뭔가 synchronized 키워드에 대한 이해를 바탕으로 운영환경시 유의할 상황에 대해서도 언급하고..<br>
-@Transactional 어노테이션과 proxy bean의 존재, 트랜잭션 격리수준에 대해서도 이해하고 있는 듯 하고..<br>
-Collection Fail Fast에 대해서도 알고 대처하는 모습을 보인다..<br>
-나는 약 6년 가까이 웹 개발자로 일하면서 좋은 개발자로 인식되기 위한 요건은 java언어와 프레임워크 등의 지식을 잘 알고 이를 통해 어플을 완성 하는 것! 까지라 여겼다.<br>
-하지만 next-step에서 실시하는 교육을 통해 그 생각이 큰 폭으로 바뀌었다.<br>
-좋은 개발자가 되기 위한 중요 요건은 협업에 좋게, 어플 확장성에 좋게, 테스트에 좋게, 코드 가독성 좋게, 유지보수 하기 좋게 어플을 완성시키는 것 이었다.<br>
+* 뭔가 synchronized 키워드에 대한 이해를 바탕으로 운영환경시 유의할 상황에 대해서도 언급하고..<br>
+* @Transactional에 의한 proxy bean의 존재, 트랜잭션 격리수준에 대해서도 이해하고 있는 듯 하고..<br>
+* Collection Fail Fast에 대해서도 알고 대처하는 모습을 보인다..<br>
+
+나는 6년 가까이 웹 개발자로 일하면서 좋은 개발자로 인식되기 위한 요건은 java언어와 프레임워크 방면으로 지식을 잘 쌓고 이를 바탕으로 애플리케이션을 완성하는 것! 까지라 여겼다.<br>
+하지만 next-step에서 실시하는 교육을 통해 초점을 맞춰야 하는 부분에 대해서 변화가 생겼다.<br>
+좋은 개발자의 주요 요건은 협업에 좋게, 확장성에 좋게, 테스트에 좋게, 코드 가독성 좋게, 유지보수에 좋게 애플리케이션을 완성하는 것 이었다.<br>
 
 다음을 살펴보자.
+```java
+public List<Picture> removePictureTemporarily(Long id) {
+    Member member = memberRepository.findById(id)
+                .orElseThrow(NoSuchElementException::new);
+    // ConcurrentModificationException 회피를 위해 CopyOnWriteArrayList 전환
+    return removePicture(new CopyOnWriteArrayList<>(member.getPictures()));
+}
+```
+Member 도메인이 가진 pictures에 변화를 가하는 주체가 응용 서비스의 메소드이다.<br>
+이런 형태가 과연 바람직한 형태라 할 수 있을까?<br>
+Member 도메인의 속성에 대해 무언가 처리할게 있으면 해당 도메인 스스로가 처리하면 된다.<br>
+위와 같은 상황에서는 removePicture 행위를 달성하기 위해서 항상 Member 도메인과 응용 서비스의 메소드는 묶여서 설명되어야 하며, 테스트시에도 Member 도메인만 가지고는 해당 기능의 테스트는 어려움이 있다.<br>
+MemberService의 removePictureTemporarily 메소드는 다음과 같이 개선할 수 있다.
+```java
+public List<Picture> removePictureTemporarily(Long id) {
+    Member member = memberRepository.findById(id)
+                .orElseThrow(NoSuchElementException::new);
+    return member.removePicture();
+}
+```
+Member 도메인은 다음과 같은 메소드를 가진다.
+```java
+public List<Picture> removePicture() {
+    return pictures.stream()
+            .filter(p -> p.isUsable())
+            .collect(toList());
+}
+```
