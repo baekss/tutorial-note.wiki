@@ -1,6 +1,6 @@
 next-step 조직에서 실시하는 교육을 통해 좋은 개발자의 기준에 대한 나의 생각 변화를 간단하게 정리하여 보았다.
 
-본 저장소의 [note1](https://github.com/baekss/tutorial-note/tree/note1) 브랜치를 살펴보면 다음과 같은 코드가 있다.
+본 저장소의 [note1](https://github.com/baekss/tutorial-note/tree/note1){:target="_blank"} 브랜치를 살펴보면 다음과 같은 코드가 있다.
 ```java
 @Service
 @Transactional
