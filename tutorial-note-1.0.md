@@ -66,7 +66,9 @@ public List<Picture> removePictureTemporarily(Long id) {
 Member 도메인이 가진 pictures에 변화를 가하는 주체가 응용 서비스의 메소드이다.<br>
 이런 형태가 과연 바람직한 형태라 할 수 있을까?<br>
 Member 도메인의 속성에 대해 무언가 처리할게 있으면 해당 도메인 스스로가 처리하면 된다.<br>
-위와 같은 상황에서는 removePicture 행위를 달성하기 위해서 항상 Member 도메인과 응용 서비스의 메소드는 묶여서 설명되어야 하며, 테스트시에도 Member 도메인만 가지고는 해당 기능의 테스트는 어려움이 있다.<br>
+위와 같은 상황에서는
+* removePicture 행위를 달성하기 위해서 Member 도메인과 응용 서비스의 메소드는 항상 묶여서 설명되어야 하며,
+* 테스트시에도 Member 도메인만 가지고는 해당 기능의 테스트는 어려움이 있다.<br>
 
 MemberService의 removePictureTemporarily 메소드는 다음과 같이 개선할 수 있다.
 ```java
@@ -85,4 +87,6 @@ public List<Picture> removePicture() {
 }
 ```
 이제 Member 도메인은 스스로가 주체가 되어 자신의 속성에 대한 처리를 수행할 수 있게 되었다.
-removePicture를 위한 내부 로직도 Collection Fail Fast 등과 같은 이슈에서 비교적 영향이 적은 로직을 택한다.
+removePicture 행위 내부 로직도 의도한 목적을 달성하는데 문제가 없다면, 이슈(e.g. Collection Fail Fast)를 잠재적으로 가지고 있는 코드보단 해당 이슈를 간파하고 있지 않은 인원에게 다뤄져도 탈이 없을 코드를 택한다.
+
+다음 글에서 계속..
