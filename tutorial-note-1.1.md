@@ -1,6 +1,7 @@
 다음과 같은 Member 도메인이 있다고 가정한다.
 ```java
 @Entity
+@Inheritance(strategy=InheritanceType.JOINED)
 public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,8 +28,8 @@ public class Member {
         return name;
     }
 
-    public Grade changeGrade() {
-        return grade;
+    public void changeGrade(Grade grade) {
+        this.grade = grade;
     }
 
     public void addPicture(Picture picture) {
