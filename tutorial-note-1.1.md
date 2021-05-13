@@ -35,13 +35,13 @@ public class Member {
         picture.linkMember(this);
     }
 
-    public void applyBenefit() {
+    public void applyBenefit() throws Exception {
         if (grade == Grade.VIP) {
             // VIP에 해당하는 혜택 적용
         } else if (grade == Grade.BLACK) {
             // BLACK에 해당하는 혜택 적용
         } else if (grade == Grade.WHITE) {
-            throw new RuntimeException("혜택 적용 대상 등급이 아닙니다");
+            throw new OperationNotSupportedException("혜택 적용 대상 등급이 아닙니다");
         }
     }
 
