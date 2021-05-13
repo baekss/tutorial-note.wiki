@@ -86,7 +86,7 @@ public List<Picture> removePicture() {
             .collect(toList());
 }
 ```
-이제 Member 도메인은 스스로가 주체가 되어 자신의 속성에 대한 처리를 수행할 수 있게 되었다.
+이제 Member 도메인은 스스로가 주체가 되어 자신의 속성에 대한 처리를 수행할 수 있게 되었다.<br>
 removePicture 행위 내부 로직도 의도한 목적을 달성하는데 문제가 없다면, 이슈(e.g. Collection Fail Fast)를 잠재적으로 가지고 있는 코드보단 해당 이슈를 간파하고 있지 않은 인원에게 다뤄져도 탈이 없을 코드를 택한다.
 
 다음 글에서 계속..
