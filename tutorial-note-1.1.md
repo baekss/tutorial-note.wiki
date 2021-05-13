@@ -1,4 +1,4 @@
-다음 Member 도메인을 살펴보자
+다음과 같은 Member 도메인이 있다고 가정한다.
 ```java
 @Entity
 public class Member {
@@ -61,3 +61,6 @@ public class Member {
     }
 }
 ```
+식별자(id), 이름(name), 등급(grade), 사진들(pictures) 속성을 가지고 있으며, 등급에 따라 행위 결과가 달라지는 showMyDiscountRate 메소드와 applyBenefit 메소드가 관찰된다.<br>
+해당 도메인에서 생각해 볼 부분은 등급에 따라 실행하려는 로직에 차이가 있어서 조건문을 이용해 해결하는 부분이다.<br>
+Member 도메인은 기능이 계속 추가됨에 따라 많은 메소드를 가지게 될 테고, 이들 메소드 역시 등급에 따른 처리를 위해 조건문을 가지고 있을 확률이 크다.
