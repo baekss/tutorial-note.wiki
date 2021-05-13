@@ -5,7 +5,9 @@ public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String name;
+
     private Grade grade;
 
     @OneToMany(mappedBy = "member", cascade = CascadeType.PERSIST)
@@ -13,9 +15,8 @@ public class Member {
 
     protected Member() { }
 
-    public Member(String name, Grade grade) {
+    public Member(String name) {
         this.name = name;
-        this.grade = grade;
     }
 
     public Long getId() {
@@ -26,7 +27,7 @@ public class Member {
         return name;
     }
 
-    public Grade getGrade() {
+    public Grade changeGrade() {
         return grade;
     }
 
