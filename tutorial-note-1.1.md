@@ -79,4 +79,43 @@ Member 도메인은 기능이 계속 확장됨에 따라 많은 메소드를 가
 이를 개선하기 위해 상태 패턴이나 전략 패턴과 같은 기법을 적용하자는 제안이 있을지도 모른다.<br>
 하지만 이도 결국 기법 적용을 위한 각종 구현체를 N개 마련해야 할 것이며 많은 모듈이 파생되면 오히려 애플리케이션 파악 시 복잡도를 증대시킬 수도 있다.
 
-뭔가 다른 접근법은 없을지 다음과 같이 생각해보자.
+뭔가 다른 접근법은 없을지 다음과 같이 생각해보았다.
+```java
+public class VipMember extends Member {
+    public VipMember(Member member) {
+        super(member);
+    }
+
+    @Override
+    public int getRefundForResignation() {
+        return getPoint() + getMoney() + 2000;
+    }
+}
+```
+```java
+public class BlackMember extends Member {
+    public BlackMember(Member member) {
+        super(member);
+    }
+
+    @Override
+    public int getRefundForResignation() {
+        return getMoney() + 1000;
+    }
+}
+```
+```java
+public class WhiteMember extends Member {
+    public WhiteMember(Member member) {
+        super(member);
+    }
+
+    @Override
+    public int getRefundForResignation() throws Exception {
+        return getMoney();
+    }
+}
+```
+위와 같이 Member를 상속한 구체적인 하위 Member들을 생성한다.<br>
+하위 Member들은 속성은 가지고 있지 않으며, 등급에 따른 행위만 각자에 맞게 재정의한 오퍼레이션만 가지고 있다.<br>
+Member 도메인의 일부는 다음과 같이 변화시킨다.<br>
