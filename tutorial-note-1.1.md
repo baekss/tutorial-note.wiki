@@ -151,7 +151,8 @@ public class MemberJpaRepository {
     public List<Member> findAll() {
         return em.createQuery("select m from Member m", Member.class)
                 .getResultList().stream()
-                .map(member -> member.of()).collect(toList());
+                .map(member -> member.of())
+                .collect(toList());
     }
 }
 ```
@@ -159,5 +160,5 @@ public class MemberJpaRepository {
 * 하위 Member 도메인은 Read 모델이며 영속화를 위해서는 순수한 Member Entity 도메인을 활용해야 한다.
 * 하위 Member 도메인은 Member 타입으로만 사용하면 되고 행위는 다형성을 통해 각각 알맞게 실행된다.
 * Member 도메인에 등급과 관련한 새로운 행위가 추가되면 모든 하위 Member 도메인은 해당 행위를 추가하고 재정의 해야 한다.
-* 하위 Member 도메인이 나눠져 있고 행위 역시 각 하위 도메인에 독립적으로 존재하므로 작업 시 타 도메인에 영향을 끼칠 확률이 적다.
+* 하위 Member 도메인이 나눠져 있고 행위 역시 각 하위 도메인에 독립적으로 존재하므로 작업시 타 등급 로직에 영향을 끼칠 우려가 적다.
 * 복잡한 기법이 적용되지 않은 비교적 단순한 형태의 객체라서 파악하기 좋다.
