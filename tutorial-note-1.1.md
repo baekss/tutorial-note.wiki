@@ -117,5 +117,47 @@ public class WhiteMember extends Member {
 }
 ```
 위와 같이 Member를 상속한 구체적인 하위 Member들을 생성한다.<br>
-하위 Member들은 속성은 가지고 있지 않으며, 등급에 따른 행위만 각자에 맞게 재정의한 오퍼레이션만 가지고 있다.<br>
-Member 도메인의 일부는 다음과 같이 변화시킨다.<br>
+하위 Member들은 속성은 가지고 있지 않으며, 등급에 따른 행위만 각자에 맞게 재정의한다.<br>
+Member 도메인의 일부는 다음과 같이 고친다.
+```java
+public int getRefundForResignation() {
+    return 0;
+}
+
+protected Member(Member member) {
+     this.id = member.getId();
+     this.name = member.getName();
+     this.grade = member.getGrade();
+}
+
+public Member of() {
+    if (isVip()) {
+        return new VipMember(this);
+    } else if (isBlack()) {
+        return new BlackMember(this);
+    }
+    return new WhiteMember(this);
+}
+```
+Member 도메인의 getRefundForResignation 메소드는 최대한 무의미한 행위를 가지게 한다.<br>
+하위 Member을(를) 등급에 따라 생성하는 팩토리 메소드를 가지며 Member 타입으로 반환한다.<br>
+이렇게 모든 작업을 완료한 후 다음과 같이 Repository를 구현한다.
+```java
+@Repository
+public class MemberJpaRepository {
+    @PersistenceContext
+    private EntityManager em;
+
+    public List<Member> findAll() {
+        return em.createQuery("select m from Member m", Member.class)
+                .getResultList().stream()
+                .map(member -> member.of()).collect(toList());
+    }
+}
+```
+지금까지 제안한 방법에 대해 몇 가지 정리를 해보면 다음과 같다.
+* 하위 Member 도메인은 Read 모델이며 영속화를 위해서는 순수한 Member Entity 도메인을 활용해야 한다.
+* 하위 Member 도메인은 Member 타입으로만 사용하면 되며 행위는 다형성을 통해 각각 알맞게 실행된다.
+* Member 도메인에 등급과 관련한 새로운 행위가 추가되면 모든 하위 Member는 해당 행위를 추가하고 재정의 해야 한다.
+* 하위 Member 도메인이 나눠져 있고 등급에 따른 행위 역시 각 하위 도메인에 독립적으로 존재하므로 
+정리를 해보니 번거로운 점도 보이지만
